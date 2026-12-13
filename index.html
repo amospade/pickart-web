@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>pickart — 私人美术馆拼图</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2a41'/%3E%3Crect x='6' y='6' width='20' height='20' rx='2' fill='none' stroke='%23f6f2ea' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23f6f2ea'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="pickart 是一座安静的数字私人美术馆。挑选开放馆藏中的公版画作，在桌面上亲手拼回那些在画框前容易错过的笔触与细节。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/pickart-web/assets/index-Cv7BZyyE.js"></script>
+    <link rel="stylesheet" crossorigin href="/pickart-web/assets/index-D_luJ7f6.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Museum Navigation Header -->
+      <header id="gallery-header" class="museum-header">
+        <div class="museum-header-inner">
+          <div class="brand-lockup">
+            <button id="brand-home-btn" class="brand-mark" type="button" aria-label="返回展厅">
+              <span class="brand-word">pickart</span>
+              <span class="brand-sub">私人美术馆 · 拼图展室</span>
+            </button>
+          </div>
+          <div class="header-actions">
+            <div class="audio-bar" id="global-audio-bar" role="region" aria-label="展室钢琴音乐控制">
+              <button
+                id="bgm-toggle-btn"
+                class="pill-btn pill-btn-subtle"
+                type="button"
+                aria-pressed="false"
+                title="开启或静音展室钢琴音乐"
+              >
+                <span class="audio-dot" aria-hidden="true"></span>
+                <span id="bgm-toggle-label">开启音乐</span>
+              </button>
+              <label class="volume-control" for="bgm-volume-slider" aria-label="音乐音量">
+                <input
+                  id="bgm-volume-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="55"
+                  aria-label="背景钢琴音量"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Gallery Exhibition View -->
+      <main id="gallery-view" class="gallery-view" aria-label="美术馆展墙">
+        <section class="gallery-intro">
+          <div class="intro-copy">
+            <p class="eyebrow">OPEN ACCESS · PUBLIC DOMAIN</p>
+            <h1 class="gallery-title">在墙上挑一幅让你想多看两眼的画</h1>
+            <p class="gallery-lead">
+              作品来自克利夫兰艺术博物馆和芝加哥艺术博物馆的公版（CC0）馆藏，完整保留原画构图、比例与色彩。挑一幅移到桌面上，一块一块找回那些在画框前容易错过的细节。
+            </p>
+          </div>
+
+          <div class="gallery-toolbar">
+            <div class="toolbar-group">
+              <button id="btn-curated" class="pill-btn pill-btn-active" type="button">
+                策展精选
+              </button>
+              <button id="btn-next-batch" class="pill-btn" type="button">
+                换一批馆藏
+              </button>
+              <button id="btn-random-pick" class="pill-btn pill-btn-ink" type="button">
+                随机挑一幅
+              </button>
+            </div>
+            <div class="difficulty-picker" role="group" aria-label="默认拼图片数">
+              <span class="picker-label">片数</span>
+              <button class="diff-chip is-selected" data-diff="12" type="button">12 块</button>
+              <button class="diff-chip" data-diff="24" type="button">24 块</button>
+              <button class="diff-chip" data-diff="48" type="button">48 块</button>
+            </div>
+          </div>
+
+          <!-- Saved Session Resume Banner -->
+          <div id="resume-banner" class="notice-banner notice-resume" hidden>
+            <div class="notice-content">
+              <span class="notice-tag">上次未完成</span>
+              <span id="resume-banner-text" class="notice-text"></span>
+            </div>
+            <div class="notice-actions">
+              <button id="btn-resume-puzzle" class="pill-btn pill-btn-ink pill-btn-sm" type="button">
+                继续拼图
+              </button>
+              <button id="btn-discard-save" class="text-btn" type="button">
+                重新选画
+              </button>
+            </div>
+          </div>
+
+          <!-- Offline / API Fallback Banner -->
+          <div id="api-status-banner" class="notice-banner notice-warning" hidden role="status" aria-live="polite">
+            <div class="notice-content">
+              <span class="notice-tag">离线展厅</span>
+              <span id="api-status-text" class="notice-text"></span>
+            </div>
+            <div class="notice-actions">
+              <button id="btn-retry-api" class="pill-btn pill-btn-sm" type="button">
+                重试连接
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Exhibition Wall Grid -->
+        <section class="exhibition-wall" aria-label="展墙画作列表">
+          <div class="style-index" role="group" aria-label="按风格浏览">
+            <span class="style-index-label">按风格</span>
+            <div id="artwork-styles" class="style-options"></div>
+          </div>
+          <div id="gallery-loading" class="gallery-loading" hidden>
+            <span class="loading-line" aria-hidden="true"></span>
+            <span>正在准备展厅画作…</span>
+          </div>
+          <p id="gallery-empty" class="gallery-empty" role="status" hidden>这一类暂时没有可用作品。</p>
+          <div id="artwork-grid" class="artwork-grid" aria-label="馆藏作品"></div>
+          <div id="gallery-swipe-controls" class="gallery-swipe-controls" aria-label="滑动选画" hidden>
+            <button id="gallery-prev" class="pill-btn pill-btn-sm" type="button" aria-label="上一幅" aria-controls="artwork-grid">←</button>
+            <span id="gallery-position" aria-live="polite"></span>
+            <button id="gallery-forward" class="pill-btn pill-btn-sm" type="button" aria-label="下一幅" aria-controls="artwork-grid">→</button>
+          </div>
+        </section>
+
+        <footer class="gallery-footer">
+          <p>
+            馆藏数据与图像接口来自
+            <a href="https://openaccess-api.clevelandart.org/" target="_blank" rel="noopener noreferrer"
+              >Cleveland Museum of Art</a> 与
+            <a href="https://api.artic.edu/docs/" target="_blank" rel="noopener noreferrer"
+              >Art Institute of Chicago</a>（CC0）。无倒计时，不计分，不打扰。
+          </p>
+        </footer>
+      </main>
+
+      <!-- Puzzle Tabletop View -->
+      <section id="puzzle-view" class="puzzle-view" hidden aria-label="拼图桌面">
+        <div class="table-topbar">
+          <div class="topbar-left">
+            <button id="btn-back-gallery" class="pill-btn pill-btn-subtle" type="button">
+              ← 返回展厅
+            </button>
+            <div class="table-artwork-meta">
+              <h2 id="table-title" class="table-title"></h2>
+              <p id="table-subtitle" class="table-subtitle"></p>
+            </div>
+          </div>
+
+          <div class="topbar-center">
+            <div class="table-difficulty" role="group" aria-label="切换难度">
+              <button class="diff-chip diff-chip-sm" data-table-diff="12" type="button">12</button>
+              <button class="diff-chip diff-chip-sm" data-table-diff="24" type="button">24</button>
+              <button class="diff-chip diff-chip-sm" data-table-diff="48" type="button">48</button>
+            </div>
+            <span id="progress-readout" class="progress-readout" aria-live="polite">0 / 12</span>
+          </div>
+
+          <div class="topbar-right">
+            <button
+              id="btn-edge-filter"
+              class="pill-btn pill-btn-subtle"
+              type="button"
+              aria-pressed="false"
+              title="只显示直边碎片与已拼合的边块组"
+            >
+              只看边块
+            </button>
+            <button
+              id="btn-ref-toggle"
+              class="pill-btn pill-btn-subtle"
+              type="button"
+              aria-pressed="false"
+              title="打开或收起原画参考卡"
+            >
+              原画参考
+            </button>
+            <button
+              id="btn-tidy-pieces"
+              class="pill-btn pill-btn-subtle"
+              type="button"
+              title="把散落的碎片整理到画板周围，不打乱已拼好的组"
+            >
+              理顺散片
+            </button>
+            <button
+              id="btn-reset-puzzle"
+              class="pill-btn pill-btn-subtle"
+              type="button"
+              title="打散当前画作重新开始"
+            >
+              重拼
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabletop API fallback notice if needed inside table -->
+        <div id="table-offline-strip" class="table-offline-strip" hidden role="status">
+          <span id="table-offline-text"></span>
+        </div>
+
+        <!-- Full-bleed Canvas Stage -->
+        <div id="stage-container" class="stage-container">
+          <canvas id="puzzle-canvas" class="puzzle-canvas"></canvas>
+
+          <!-- Image loading overlay -->
+          <div id="table-loading" class="table-loading" hidden>
+            <span class="loading-line" aria-hidden="true"></span>
+            <p id="table-loading-text">正在展开画布并裁切拼图…</p>
+          </div>
+
+          <!-- Floating Museum Reference Postcard -->
+          <aside id="reference-card" class="reference-card" hidden aria-label="原画参考">
+            <div class="reference-card-header" id="reference-card-handle">
+              <span class="reference-card-label">原画参考</span>
+              <button id="btn-close-ref" class="icon-close-btn" type="button" aria-label="收起原画参考">
+                ×
+              </button>
+            </div>
+            <div class="reference-image-wrap">
+              <img id="reference-img" alt="" />
+            </div>
+            <div class="reference-card-caption">
+              <span id="reference-caption-title"></span>
+              <button id="btn-reference-detail" class="text-btn" type="button">高清鉴赏 ↗</button>
+            </div>
+          </aside>
+
+          <!-- Quiet Museum Placard Revealed Upon Completion -->
+          <aside
+            id="completion-placard"
+            class="completion-placard"
+            hidden
+            aria-label="作品馆签"
+          >
+            <div class="placard-rule" aria-hidden="true"></div>
+            <p id="placard-kicker" class="placard-kicker">COMPLETED</p>
+            <h3 id="placard-title" class="placard-title"></h3>
+            <p id="placard-artist" class="placard-artist"></p>
+            <p id="placard-details" class="placard-details"></p>
+            <p id="placard-note" class="placard-note"></p>
+            <div class="placard-actions">
+              <a
+                id="placard-link"
+                class="placard-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                查看馆方原作 ↗
+              </a>
+              <div class="placard-buttons">
+                <button id="btn-placard-toggle" class="text-btn" type="button">
+                  收起馆签
+                </button>
+                <button id="btn-placard-replay" class="pill-btn pill-btn-sm" type="button">
+                  再拼一次
+                </button>
+                <button id="btn-placard-gallery" class="pill-btn pill-btn-ink pill-btn-sm" type="button">
+                  回到展厅
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Minimal toggle button when placard is tucked away after completion -->
+          <button
+            id="btn-show-placard"
+            class="show-placard-btn"
+            hidden
+            type="button"
+          >
+            查看馆签
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="artwork-detail" class="artwork-detail" aria-label="高清鉴赏">
+      <form method="dialog"><button type="submit" class="text-btn">关闭鉴赏</button></form>
+      <img id="artwork-detail-image" alt="" />
+    </dialog>
+  </body>
+</html>
